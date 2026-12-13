@@ -5,7 +5,13 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
 
     cl-nix-forge = {
-      url = "github:nerima-lisp/cl-nix-forge/v0.5.0";
+      url = "github:nerima-lisp/cl-nix-forge/v0.8.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.orgsite.follows = "orgsite";
+    };
+
+    orgsite = {
+      url = "github:nerima-lisp/orgsite/v0.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -25,6 +31,7 @@
       self,
       nixpkgs,
       cl-nix-forge,
+      orgsite,
       cl-weave,
       treefmt-nix,
       ...
@@ -32,7 +39,7 @@
     let
       # aarch64-darwin included alongside the CI-gated x86_64-linux so
       # `nix build`/`nix flake check` work on the aarch64-darwin dev machine
-      # too -- this reverts PACKAGE_STANDARD.md's 2026-08-01 Linux-only
+      # too -- this reverts PACKAGE_STANDARD.org's 2026-08-01 Linux-only
       # decision the same way every other current sibling repo already has
       # (cl-codec-kit, cl-nyancat, cl-prolog-kit, cl-dataflow-kit).
       systems = [
@@ -157,7 +164,9 @@
             }
         );
 
+      # orgsite validates links and navigation in the checks.docs gate.
       docs.root = ./docs;
+      docs.orgsite = orgsite;
 
       treefmt.evalModule = treefmt-nix.lib.evalModule;
     };

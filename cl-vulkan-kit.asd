@@ -7,10 +7,10 @@
 instance creation/destruction, instance-level enumeration (version,
 extensions, layers), and physical-device enumeration/properties/queue-family
 properties. Bound via SB-ALIEN, SBCL's built-in FFI, not the external cffi
-library -- nerima-lisp/.github's CODING_STANDARD.md prefers sb-* over a new
+library -- nerima-lisp/.github's CODING_STANDARD.org prefers sb-* over a new
 external dependency whenever it can cover the gap, and here it can, so this
 system stays at zero external Lisp dependencies like every other repository
-in the org. See docs/src/project/roadmap.md for what is bound and what
+in the org. See docs/src/project/roadmap.org for what is bound and what
 (logical devices, queues, command buffers, memory, swapchain/surface) is
 not yet."
   :author "takeokunn <bararararatty@gmail.com>"
