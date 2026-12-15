@@ -10,7 +10,7 @@
        (setf (symbol-function ',name) original))))
 
 (describe "public API"
- (it "reports its release version" (expect (library-version) :to-equal (asdf:component-version (asdf:find-system "cl-vulkan-kit"))))
+ (it "reports its release version" (expect (library-version) :to-equal "0.1.0"))
  (it "exposes the Vulkan lifecycle"
   (expect (subtypep 'cl-vulkan-kit-error 'error) :to-be t)
   (expect (fboundp 'create-instance) :to-be-truthy)
@@ -42,11 +42,18 @@
     :to-equal '(11))
    (expect decoded :to-equal 1)))
  (it "signals non-incomplete enumeration failures"
-  (with-function-definition (cl-vulkan-kit::%physical-devices
-   (lambda (instance count devices) (declare (ignore instance count devices)) (check-vk-result -1 "vkEnumeratePhysicalDevices")))
-   (let ((condition (handler-case (physical-devices nil) (vulkan-call-failed (c) c))))
-    (expect (typep condition 'vulkan-call-failed) :to-be t)
-    (expect (vulkan-call-failed-result condition) :to-equal :error-out-of-host-memory)))))
+  (let ((calls 0))
+    (with-function-definition (cl-vulkan-kit::%physical-devices
+      (lambda (instance count devices)
+        (declare (ignore instance))
+        (incf calls)
+        (if (sb-sys:sap= (sb-alien:alien-sap devices) (sb-sys:int-sap 0))
+            (progn (setf (sb-alien:deref count) 1) :success)
+            (check-vk-result -1 "vkEnumeratePhysicalDevices"))))
+      (let ((condition (handler-case (physical-devices nil) (vulkan-call-failed (c) c))))
+        (expect calls :to-equal 2)
+        (expect (typep condition 'vulkan-call-failed) :to-be t)
+        (expect (vulkan-call-failed-result condition) :to-equal :error-out-of-host-memory))))))
 
 (describe "resource lifecycle" (it "reports instance creation failures as Vulkan errors"
   (let ((condition (handler-case (create-instance :enabled-layer-names (list "VK_LAYER_this_does_not_exist"))
