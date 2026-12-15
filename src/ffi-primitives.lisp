@@ -91,15 +91,17 @@ array of ELEMENT-ALIEN-TYPE. Both must signal (rather than return an error
 code) on failure -- the checked wrappers DEFINE-VK-GLOBAL-FUNCTION and
 DEFINE-VK-INSTANCE-FUNCTION produce do exactly that. DECODE is applied to a
 pointer to each element of the filled array."
-  (let ((count (gensym "COUNT")) (elements (gensym "ELEMENTS")) (i (gensym "I")))
+  (let ((count (gensym "COUNT")) (capacity (gensym "CAPACITY"))
+        (elements (gensym "ELEMENTS")) (i (gensym "I")))
     `(sb-alien:with-alien ((,count (sb-alien:unsigned 32) 0))
        (funcall ,count-call (sb-alien:addr ,count))
        (if (zerop ,count)
            '()
-           (let ((,elements (sb-alien:make-alien ,element-alien-type ,count)))
+           (let ((,capacity ,count)
+                 (,elements (sb-alien:make-alien ,element-alien-type ,count)))
              (unwind-protect
                   (progn
                     (funcall ,fill-call (sb-alien:addr ,count) ,elements)
-                    (loop for ,i below ,count
+                    (loop for ,i below (min ,count ,capacity)
                           collect (funcall ,decode (sb-alien:addr (sb-alien:deref ,elements ,i)))))
                (sb-alien:free-alien ,elements)))))))

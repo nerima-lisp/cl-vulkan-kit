@@ -24,7 +24,7 @@
              cache)
     (funcall (symbol-function (find-symbol "INITIALIZE-OUTPUT-TRANSLATIONS" "ASDF"))
              `(:output-translations
-               (t ,cache)
+               (t ,(namestring cache))
                :ignore-inherited-configuration))))
 
 (configure-isolated-asdf-cache)
