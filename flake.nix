@@ -59,6 +59,19 @@
         ./run-tests.lisp
       ];
 
+      overrideOutputs = ctx: {
+        apps.test = ctx.generated.apps.test // {
+          program = toString (
+            ctx.pkgs.writeShellScript "cl-vulkan-kit-test-with-loader" ''
+              export ${
+                if ctx.pkgs.stdenv.isDarwin then "DYLD_LIBRARY_PATH" else "LD_LIBRARY_PATH"
+              }="${ctx.pkgs.vulkan-loader}/lib"
+              exec ${ctx.generated.apps.test.program} "$@"
+            ''
+          );
+        };
+      };
+
       extraOutputs =
         ctx:
         let
