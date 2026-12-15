@@ -978,16 +978,16 @@
         "treefmt-nix": "treefmt-nix_4"
       },
       "locked": {
-        "lastModified": 1785915502,
-        "narHash": "sha256-NhwWewIatjblEBVJcY5b6YRBGxiowBjRDlHXJ7crCuU=",
+        "lastModified": 1795448431,
+        "narHash": "sha256-B9/5v0RL4lHPqDrhVoYJDqckqbqKx/CZsoZyQnRF2uU=",
         "owner": "nerima-lisp",
         "repo": "cl-weave",
-        "rev": "29bba54f1d711b07cc6244990d0ceff0faeec832",
+        "rev": "f42778b2e3c0757cd67c44b2d8a1302078de0f2e",
         "type": "github"
       },
       "original": {
         "owner": "nerima-lisp",
-        "ref": "v1.3.0",
+        "ref": "v1.6.0",
         "repo": "cl-weave",
         "type": "github"
       }
